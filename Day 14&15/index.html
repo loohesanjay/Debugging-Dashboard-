@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debugging Dashboard</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .dashboard {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #252526;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+        h2 {
+            color: #ffcc00;
+            border-bottom: 2px solid #ffcc00;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .log-section, .console-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+        }
+        .error-display {
+            background-color: #3b1e1e;
+            color: #f44747;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #569cd6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #4578b2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <h2>🛠️ Debugging Dashboard</h2>
+
+        <div class="log-section">
+            <h3>Last Logged Error (LocalStorage)</h3>
+            <div id="localStorageLog" class="error-display">No error logged yet.</div>
+            <button onclick="clearLogs()">Clear LocalStorage Log</button>
+        </div>
+
+        <div class="console-section">
+            <h3>Console Log Output:</h3>
+            <p>
+                **Check your browser's Console (F12) for `Error Logged: ...`**
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * The core error logging function.
+         * 1. Logs the error to the browser console (console.error).
+         * 2. Saves the error message to the browser's LocalStorage.
+         * @param {string} message - The error message string.
+         */
+        function logError(message) { 
+            // 1. Log to Console
+            console.error("Error Logged:", message); 
+            
+            // 2. Save to LocalStorage (Overwrites previous log)
+            localStorage.setItem("lastErrorLog", message); 
+        } 
+
+        /**
+         * Function to simulate application code execution that will fail.
+         */
+        function runSimulatedCode() {
+            // This is the code that is expected to fail (Accessing a property on 'undefined')
+            let x = undefined;
+            // This line will throw a 'TypeError'
+            console.log(x.toUpperCase()); 
+        }
+
+        // --- Execute Code with Error Handling ---
+        try { 
+            runSimulatedCode();
+        } catch (error) { 
+            // The 'catch' block receives the error object.
+            // We pass the error's message property to our logging function.
+            logError(error.message); 
+        }
+
+        // --- Dashboard Display Logic ---
+
+        /**
+         * Reads the error from LocalStorage and displays it on the page.
+         */
+        function displayLogFromStorage() {
+            const logMessage = localStorage.getItem("lastErrorLog");
+            const logElement = document.getElementById("localStorageLog");
+            
+            if (logMessage) {
+                logElement.innerText = logMessage;
+                logElement.style.backgroundColor = '#3b1e1e';
+            } else {
+                logElement.innerText = 'No error logged in LocalStorage.';
+                logElement.style.backgroundColor = '#252526';
+            }
+        }
+        
+        /**
+         * Clears the log from LocalStorage and updates the display.
+         */
+        function clearLogs() {
+            localStorage.removeItem("lastErrorLog");
+            displayLogFromStorage();
+        }
+
+        // Load the log status when the page is loaded
+        displayLogFromStorage();
+    </script>
+
+</body>
+</html>
